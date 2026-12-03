@@ -520,11 +520,11 @@ function conectar(user){
   $("quem").textContent = user.email || ""; $("sair").hidden = false;
   db = wrapDb(); canWrite = true;
   setLive(false, "Conectando...");
-  timer = setTimeout(()=>{ setLive(false, "Sem resposta do servidor"); aviso("Ainda não consegui falar com o servidor. O que aparece pode estar desatualizado."); }, 10000);
+  timer = setTimeout(()=>{ setLive(false, "Sem resposta do servidor"); aviso("Ainda não consegui falar com o servidor. O que aparece pode estar desatualizado. Se continuar, teste em aba anônima ou com os dados do celular, e desative bloqueadores de anúncio."); }, 10000);
   const ok = () => { clearTimeout(timer); aviso(""); setLive(true, "Ao vivo, sincronizado"); };
   const erro = e => {
     clearTimeout(timer); setLive(false, "Erro de leitura");
-    aviso(e && e.code==="permission-denied" ? "Sem permissão para ler o estoque. Confira se as regras do Firestore foram publicadas." : "Erro ao ler o estoque. Tente recarregar a página.");
+    aviso(e && e.code==="permission-denied" ? "Sem permissão para ler o estoque. Confira se as regras do Firestore foram publicadas." : "Erro ao ler o estoque (código: "+((e && e.code)||"desconhecido")+"). Tente recarregar a página.");
   };
   unsubs.push(db.collection("produtos").onSnapshot(snap => {
     produtos = snap.docs.map(d => { const x = d.data()||{}; return {id:d.id, nome:String(x.nome||"Sem nome"), categoria:String(x.categoria||""), qtd:Number(x.qtd)||0, min:Number(x.min)||0, ideal:Number(x.ideal)||1, atualizado:Number(x.atualizado)||0}; });
@@ -583,7 +583,10 @@ function iniciar(){
   try {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
-    fdb = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+    fdb = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+      experimentalAutoDetectLongPolling: true
+    });
   } catch (_) { mostrarLogin("Não consegui iniciar o Firebase. Confira o arquivo firebase-config.js."); return; }
   onAuthStateChanged(auth, user => { desconectar(); if (user) conectar(user); else mostrarLogin(""); });
 }
