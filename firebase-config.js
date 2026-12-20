@@ -1,5 +1,3 @@
-// Cole aqui os dados do seu projeto Firebase (passo 4 do PASSO-A-PASSO).
-// Estes valores não são segredo: a proteção do estoque vem do login e das regras do banco.
 export const firebaseConfig = {
   apiKey: "AIzaSyCzzo6JfryOLg-nsRYEXk-vlF4wLEVUfDI",
   authDomain: "planilhamercado-6596b.firebaseapp.com",
